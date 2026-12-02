@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ellas Geige</title>
+<meta name="theme-color" content="#17110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ellas Geige">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" class="brand-icon" aria-hidden="true"><path d="M9 3c0 3 6 3 6 0M12 3v6M8.5 9h7c1 2-1 3-1 4s2 1.5 2 4.5c0 2.5-2 4.5-4.5 4.5S7.5 20 7.5 17.5c0-3 2-3.5 2-4.5s-2-2-1-4z"/></svg>
+      <span>Ellas Geige</span>
+    </div>
+    <button class="ref-btn" id="refBtn" aria-label="Kammerton ändern">a¹ = <b id="refVal">440</b> Hz</button>
+  </header>
+
+  <!-- ===================== STIMMGERÄT ===================== -->
+  <main class="view active" id="view-tuner">
+    <section class="gauge-wrap">
+      <svg class="gauge" viewBox="0 0 320 190" aria-hidden="true">
+        <defs>
+          <linearGradient id="arcGrad" x1="0" x2="1">
+            <stop offset="0" stop-color="#c9573a"/>
+            <stop offset=".38" stop-color="#d9a441"/>
+            <stop offset=".5" stop-color="#7fd18b"/>
+            <stop offset=".62" stop-color="#d9a441"/>
+            <stop offset="1" stop-color="#c9573a"/>
+          </linearGradient>
+          <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="320" height="200">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path d="M30 170 A130 130 0 0 1 290 170" class="arc-bg"/>
+        <path d="M30 170 A130 130 0 0 1 290 170" class="arc" stroke="url(#arcGrad)"/>
+        <g id="ticks"></g>
+        <text x="40" y="186" class="tick-label">−50</text>
+        <text x="160" y="28" class="tick-label" text-anchor="middle">0</text>
+        <text x="280" y="186" class="tick-label" text-anchor="end">+50</text>
+        <g id="needle" class="needle">
+          <line x1="160" y1="170" x2="160" y2="52"/>
+          <circle cx="160" cy="170" r="9"/>
+        </g>
+      </svg>
+      <div class="readout">
+        <div class="note" id="noteName">–</div>
+        <div class="sub"><span id="freqVal">— Hz</span><span class="dot">·</span><span id="centVal">±0 Cent</span></div>
+      </div>
+      <div class="hint" id="tuneHint">Tippe auf „Start“ und spiele eine Saite</div>
+    </section>
+
+    <section class="violin-wrap">
+      <svg class="violin" id="violin" viewBox="0 -10 200 410" aria-label="Geige – tippe eine Saite an">
+        <defs>
+          <radialGradient id="wood" cx=".45" cy=".4" r=".75">
+            <stop offset="0" stop-color="#e39a4c"/>
+            <stop offset=".45" stop-color="#b8621f"/>
+            <stop offset=".85" stop-color="#7a3510"/>
+            <stop offset="1" stop-color="#4a1d07"/>
+          </radialGradient>
+          <linearGradient id="ebony" x1="0" x2="1">
+            <stop offset="0" stop-color="#0d0a09"/><stop offset=".5" stop-color="#2a2421"/><stop offset="1" stop-color="#0d0a09"/>
+          </linearGradient>
+          <linearGradient id="bridgeG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f3dcb2"/><stop offset="1" stop-color="#c9a571"/>
+          </linearGradient>
+          <filter id="strGlow" filterUnits="userSpaceOnUse" x="0" y="-20" width="200" height="330">
+            <feGaussianBlur stdDeviation="2.4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Korpus -->
+        <path class="body-shadow" d="M100 40 C130 40 168 55 170 100 C172 140 150 150 148 165 C140 175 140 215 148 228 C150 240 184 250 183 300 C182 355 140 385 100 385 C60 385 18 355 17 300 C16 250 50 240 52 228 C60 215 60 175 52 165 C50 150 28 140 30 100 C32 55 70 40 100 40 Z"/>
+        <path class="body" d="M100 40 C130 40 168 55 170 100 C172 140 150 150 148 165 C140 175 140 215 148 228 C150 240 184 250 183 300 C182 355 140 385 100 385 C60 385 18 355 17 300 C16 250 50 240 52 228 C60 215 60 175 52 165 C50 150 28 140 30 100 C32 55 70 40 100 40 Z"/>
+        <path class="purfling" d="M100 46 C127 46 162 60 164 100 C166 137 145 148 142 165 C134 177 134 214 142 229 C145 243 177 254 177 300 C176 350 137 379 100 379 C63 379 24 350 23 300 C23 254 55 243 58 229 C66 214 66 177 58 165 C55 148 34 137 36 100 C38 60 73 46 100 46 Z"/>
+        <!-- f-Löcher -->
+        <path class="fhole" d="M66 196 c-6 0 -6 -9 1 -8 c5 2 3 10 1 22 c-2 14 -3 28 1 40 c3 7 -6 10 -7 4"/>
+        <path class="fhole" d="M134 196 c6 0 6 -9 -1 -8 c-5 2 -3 10 -1 22 c2 14 3 28 -1 40 c-3 7 6 10 7 4"/>
+        <!-- Griffbrett (oben aus dem Bild laufend) -->
+        <path class="fingerboard" d="M88 -10 L112 -10 L119 228 Q100 236 81 228 Z"/>
+        <!-- Saitenhalter -->
+        <path class="tailpiece" d="M88 284 L112 284 Q122 330 114 368 Q100 374 86 368 Q78 330 88 284 Z"/>
+        <circle cx="100" cy="370" r="3" class="endpin"/>
+        <!-- Steg -->
+        <path class="bridge" d="M74 258 Q76 249 82 248 Q100 242 118 248 Q124 249 126 258 L121 262 Q100 256 79 262 Z"/>
+        <!-- Saiten -->
+        <g id="strings">
+          <g class="string" data-string="G"><line class="hit" x1="93.5" y1="-10" x2="91" y2="290"/><line class="s" x1="93.5" y1="-10" x2="87" y2="252"/><line class="s lower" x1="87" y1="252" x2="91" y2="290"/></g>
+          <g class="string" data-string="D"><line class="hit" x1="97.8" y1="-10" x2="96.5" y2="290"/><line class="s" x1="97.8" y1="-10" x2="95.5" y2="250"/><line class="s lower" x1="95.5" y1="250" x2="96.5" y2="290"/></g>
+          <g class="string" data-string="A"><line class="hit" x1="102.2" y1="-10" x2="103.5" y2="290"/><line class="s" x1="102.2" y1="-10" x2="104.5" y2="250"/><line class="s lower" x1="104.5" y1="250" x2="103.5" y2="290"/></g>
+          <g class="string" data-string="E"><line class="hit" x1="106.5" y1="-10" x2="109" y2="290"/><line class="s" x1="106.5" y1="-10" x2="113" y2="252"/><line class="s lower" x1="113" y1="252" x2="109" y2="290"/></g>
+        </g>
+        <!-- Feinstimmer -->
+        <g class="fine"><circle cx="91" cy="296" r="2.4"/><circle cx="96.5" cy="296" r="2.4"/><circle cx="103.5" cy="296" r="2.4"/><circle cx="109" cy="296" r="2.4"/></g>
+      </svg>
+
+      <div class="string-pills" id="stringPills">
+        <button class="pill" data-string="G"><b>G</b><small>196</small></button>
+        <button class="pill" data-string="D"><b>D</b><small>294</small></button>
+        <button class="pill" data-string="A"><b>A</b><small>440</small></button>
+        <button class="pill" data-string="E"><b>E</b><small>659</small></button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button class="chip" id="modeBtn" aria-pressed="true"><span class="chip-dot"></span>Automatisch</button>
+      <button class="primary" id="micBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg>
+        <span>Start</span>
+      </button>
+      <button class="chip" id="toneBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Ton</button>
+    </section>
+  </main>
+
+  <!-- ===================== METRONOM ===================== -->
+  <main class="view" id="view-metro">
+    <section class="pendulum-wrap">
+      <svg class="pendulum" viewBox="0 0 240 230" aria-hidden="true">
+        <defs>
+          <linearGradient id="pyramid" x1="0" x2="1">
+            <stop offset="0" stop-color="#5a2a10"/><stop offset=".5" stop-color="#9b5222"/><stop offset="1" stop-color="#5a2a10"/>
+          </linearGradient>
+        </defs>
+        <path d="M78 222 L104 20 Q120 10 136 20 L162 222 Z" fill="url(#pyramid)" class="pyr"/>
+        <path d="M100 60 L140 60 L150 190 L90 190 Z" class="pyr-face"/>
+        <g id="arm" class="arm">
+          <line x1="120" y1="190" x2="120" y2="38"/>
+          <rect id="weight" x="110" y="80" width="20" height="16" rx="3"/>
+        </g>
+        <circle cx="120" cy="190" r="5" class="pivot"/>
+      </svg>
+      <div class="beats" id="beats"></div>
+    </section>
+
+    <section class="tempo">
+      <button class="round" id="bpmDown" aria-label="langsamer">−</button>
+      <div class="bpm-box">
+        <div class="bpm" id="bpmVal">80</div>
+        <div class="tempo-name" id="tempoName">Andante</div>
+      </div>
+      <button class="round" id="bpmUp" aria-label="schneller">+</button>
+    </section>
+    <input type="range" id="bpmRange" min="30" max="220" value="80" aria-label="Tempo">
+
+    <section class="metro-opts">
+      <div class="seg" id="meterSeg" role="group" aria-label="Takt">
+        <button data-v="2">2/4</button><button data-v="3">3/4</button><button data-v="4" class="on">4/4</button><button data-v="6">6/8</button>
+      </div>
+      <div class="seg" id="subSeg" role="group" aria-label="Unterteilung">
+        <button data-v="1" class="on" aria-label="Viertel">♩</button><button data-v="2" aria-label="Achtel">♫</button><button data-v="3" aria-label="Triolen">3</button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button class="chip" id="tapBtn">Tippen</button>
+      <button class="primary" id="playBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
+        <span id="playLabel">Start</span>
+      </button>
+      <button class="chip" id="soundBtn">Holz</button>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="tuner">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9h2a7 7 0 0 1 14 0h2a9 9 0 0 0-9-9zm-1 4v6.3a2 2 0 1 0 2 0V7z"/></svg>
+      Stimmen
+    </button>
+    <button class="tab" data-view="metro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l5 20H5zm1.6 2-1.3 5.5 2.7 3.2 1.4-1.2-2.1-2.6L13 4z"/></svg>
+      Metronom
+    </button>
+  </nav>
+</div>
+
+<dialog id="refDialog">
+  <form method="dialog">
+    <h3>Kammerton a¹</h3>
+    <p>Meist 440 Hz. Manche Orchester stimmen auf 442 oder 443 Hz.</p>
+    <div class="seg wide" id="refSeg">
+      <button value="440" type="button">440</button><button value="441" type="button">441</button><button value="442" type="button">442</button><button value="443" type="button">443</button>
+    </div>
+    <button class="primary small" value="ok">Fertig</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
