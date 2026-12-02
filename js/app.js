@@ -4,6 +4,7 @@ import { playTone, stopTone, isTonePlaying, getCtx } from './audio.js';
 import { initUeben, leaveUeben } from './ueben.js';
 import { initBackup, backupReminderDue } from './backup.js';
 import { initWiki, leaveWiki } from './wiki.js';
+import { initLernen, leaveLernen } from './lernen.js';
 import { noteFromFreq, centsBetween, nearestString, midiToFreq, STRINGS } from './pitch.js';
 
 const $ = s => document.querySelector(s);
@@ -25,8 +26,9 @@ function toast(msg, ms = 2200) {
 // ---------- Wach halten, solange etwas läuft ----------
 let wakeLock = null;
 let recording = false;
+let lernMic = false;
 async function updateWakeLock() {
-  const want = tuner.running || metro.running || recording;
+  const want = tuner.running || metro.running || recording || lernMic;
   try {
     if (want && !wakeLock && 'wakeLock' in navigator) {
       wakeLock = await navigator.wakeLock.request('screen');
@@ -42,6 +44,7 @@ function showView(view) {
   if (view !== 'tuner' && tuner.running) stopTuner();
   if (view !== 'wiki') leaveWiki();
   if (view !== 'ueben') leaveUeben();
+  if (view !== 'lernen') leaveLernen();
 }
 $$('.tab').forEach(tab => tab.addEventListener('click', () => showView(tab.dataset.view)));
 
@@ -342,6 +345,11 @@ function animate() {
 
 initWiki();
 initBackup({ toast });
+initLernen({
+  toast,
+  beforeMic: () => { if (tuner.running) stopTuner(); },
+  onMicChange: on => { lernMic = on; updateWakeLock(); },
+});
 // Sanfte Erinnerung, höchstens einmal am Tag
 if (backupReminderDue() && localStorage.getItem('ellas-geige-reminded') !== new Date().toDateString()) {
   localStorage.setItem('ellas-geige-reminded', new Date().toDateString());

@@ -3,7 +3,7 @@
 // außer man teilt die Datei selbst.
 import { listRecordings, saveRecording } from './store.js';
 
-const KEYS = ['ellas-geige', 'ellas-geige-ueben'];
+const KEYS = ['ellas-geige', 'ellas-geige-ueben', 'ellas-geige-lernen'];
 const META = 'ellas-geige-backup';
 const FORMAT = 'ellas-geige-sicherung';
 
@@ -56,6 +56,13 @@ export async function restoreBackup(text) {
     recCount: Math.max(cur.recCount || 0, inc.recCount || 0),
   };
   localStorage.setItem('ellas-geige-ueben', JSON.stringify(merged));
+
+  // Lernen: Rekorde (Sterne) – jeweils das Bessere behalten
+  const curL = JSON.parse(localStorage.getItem('ellas-geige-lernen') || '{}');
+  const incL = data.storage['ellas-geige-lernen'] || {};
+  const best = { ...(incL.best || {}) };
+  for (const [k, v] of Object.entries(curL.best || {})) best[k] = Math.max(v, best[k] || 0);
+  localStorage.setItem('ellas-geige-lernen', JSON.stringify({ ...incL, ...curL, best }));
 
   const have = new Set((await listRecordings()).map(r => r.id));
   let added = 0;
