@@ -2,6 +2,7 @@ import { Tuner } from './tuner.js';
 import { Metronome, tempoName } from './metronome.js';
 import { playTone, stopTone, isTonePlaying, getCtx } from './audio.js';
 import { initUeben, leaveUeben } from './ueben.js';
+import { initBackup, backupReminderDue } from './backup.js';
 import { initWiki, leaveWiki } from './wiki.js';
 import { noteFromFreq, centsBetween, nearestString, midiToFreq, STRINGS } from './pitch.js';
 
@@ -340,6 +341,12 @@ function animate() {
 }
 
 initWiki();
+initBackup({ toast });
+// Sanfte Erinnerung, höchstens einmal am Tag
+if (backupReminderDue() && localStorage.getItem('ellas-geige-reminded') !== new Date().toDateString()) {
+  localStorage.setItem('ellas-geige-reminded', new Date().toDateString());
+  setTimeout(() => toast('Tipp: Sichere dein Übetagebuch – unter „Üben“ ganz unten', 4500), 1500);
+}
 initUeben({
   toast,
   getCtx,

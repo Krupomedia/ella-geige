@@ -399,3 +399,14 @@ dialog input[type=date] { min-height: 44px; }
 .confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { top: 110%; transform: translateX(40px) rotate(720deg); } }
 .donetoggle[hidden], .ucard[hidden] { display: none; }
+
+/* Datensicherung */
+.backup { padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.backup p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.backup-info { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--gold2); }
+.backup.due { border-color: rgba(224,113,79,.6); background: rgba(224,113,79,.08); }
+.backup.due .backup-info { color: var(--red); }
+.backup.due .backup-info::after { content: " Zeit für eine neue Sicherung!"; }
+.backup-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.backup-btns .primary svg { width: 20px; height: 20px; }
+.primary:disabled { opacity: .5; }

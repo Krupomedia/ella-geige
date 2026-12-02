@@ -214,6 +214,17 @@
 
       <h3 class="usec">Übetagebuch</h3>
       <div id="diaryList"></div>
+
+      <h3 class="usec">Daten sichern</h3>
+      <div class="backup" id="backupCard">
+        <p>Übetagebuch, Hausaufgaben und Aufnahmen sind nur auf diesem Handy gespeichert. Erstelle ab und zu eine Sicherung – zum Beispiel in iCloud Drive, Google Drive oder per Mail. Damit kannst du alles auch auf ein neues Handy übertragen.</p>
+        <div class="backup-info" id="backupInfo"></div>
+        <div class="backup-btns">
+          <button class="primary small-inline" id="backupSave"><svg viewBox="0 0 24 24"><path d="M12 3 7 8h3.5v6h3V8H17zM5 17v3h14v-3h-2v1H7v-1z"/></svg><span>Sicherung erstellen</span></button>
+          <button class="chip" id="backupLoad">Sicherung laden</button>
+        </div>
+        <input type="file" id="backupFile" accept="application/json,.json" hidden>
+      </div>
     </section>
 
     <section class="upane" id="pane-aufgaben">
