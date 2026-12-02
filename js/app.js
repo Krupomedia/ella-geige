@@ -1,6 +1,7 @@
 import { Tuner } from './tuner.js';
 import { Metronome, tempoName } from './metronome.js';
 import { playTone, stopTone, isTonePlaying } from './audio.js';
+import { initWiki, leaveWiki } from './wiki.js';
 import { noteFromFreq, centsBetween, nearestString, midiToFreq, STRINGS } from './pitch.js';
 
 const $ = s => document.querySelector(s);
@@ -36,6 +37,7 @@ $$('.tab').forEach(tab => tab.addEventListener('click', () => {
   $$('.tab').forEach(t => t.classList.toggle('active', t === tab));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab.dataset.view));
   if (tab.dataset.view !== 'tuner' && tuner.running) stopTuner();
+  if (tab.dataset.view !== 'wiki') leaveWiki();
 }));
 
 // ---------- Kammerton ----------
@@ -333,6 +335,7 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
+initWiki();
 setBpm(settings.bpm);
 buildBeats();
 renderPlay();

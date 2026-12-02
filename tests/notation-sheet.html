@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Notenbilder – Prüfblatt</title>
+<link rel="stylesheet" href="../css/app.css">
+<style>html,body{height:auto!important}body{background:#ddd;color:#000;overflow:auto;user-select:text}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}.c{background:#f6eddc;border-radius:8px;padding:4px}.c b{font:12px system-ui}.c svg{width:100%;height:110px}</style></head>
+<body><div class="grid" id="g"></div>
+<script type="module">
+import { ENTRIES } from '../js/wiki-data.js';
+import { renderNotation } from '../js/notation.js';
+document.getElementById('g').innerHTML = ENTRIES.filter(e => e.ex).map(e => `<div class="c"><b>${e.name}</b>${renderNotation(e.ex)}</div>`).join('');
+</script></body></html>
