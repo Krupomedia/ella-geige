@@ -1,6 +1,7 @@
 import { Tuner } from './tuner.js';
 import { Metronome, tempoName } from './metronome.js';
-import { playTone, stopTone, isTonePlaying } from './audio.js';
+import { playTone, stopTone, isTonePlaying, getCtx } from './audio.js';
+import { initUeben, leaveUeben } from './ueben.js';
 import { initWiki, leaveWiki } from './wiki.js';
 import { noteFromFreq, centsBetween, nearestString, midiToFreq, STRINGS } from './pitch.js';
 
@@ -22,8 +23,9 @@ function toast(msg, ms = 2200) {
 
 // ---------- Wach halten, solange etwas läuft ----------
 let wakeLock = null;
+let recording = false;
 async function updateWakeLock() {
-  const want = tuner.running || metro.running;
+  const want = tuner.running || metro.running || recording;
   try {
     if (want && !wakeLock && 'wakeLock' in navigator) {
       wakeLock = await navigator.wakeLock.request('screen');
@@ -33,12 +35,14 @@ async function updateWakeLock() {
 }
 
 // ---------- Tabs ----------
-$$('.tab').forEach(tab => tab.addEventListener('click', () => {
-  $$('.tab').forEach(t => t.classList.toggle('active', t === tab));
-  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab.dataset.view));
-  if (tab.dataset.view !== 'tuner' && tuner.running) stopTuner();
-  if (tab.dataset.view !== 'wiki') leaveWiki();
-}));
+function showView(view) {
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  if (view !== 'tuner' && tuner.running) stopTuner();
+  if (view !== 'wiki') leaveWiki();
+  if (view !== 'ueben') leaveUeben();
+}
+$$('.tab').forEach(tab => tab.addEventListener('click', () => showView(tab.dataset.view)));
 
 // ---------- Kammerton ----------
 const refDialog = $('#refDialog');
@@ -336,6 +340,17 @@ function animate() {
 }
 
 initWiki();
+initUeben({
+  toast,
+  getCtx,
+  beforeMic: () => { if (tuner.running) stopTuner(); },
+  onRecordChange: on => { recording = on; updateWakeLock(); },
+  goToMetronome: bpm => {
+    if (bpm) setBpm(bpm);
+    showView('metro');
+    toast(bpm ? `Metronom auf ${bpm} bpm gestellt` : 'Metronom');
+  },
+});
 setBpm(settings.bpm);
 buildBeats();
 renderPlay();

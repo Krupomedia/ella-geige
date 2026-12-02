@@ -1,10 +1,10 @@
 // Offline-Speicher: Nach dem ersten Öffnen läuft die App auch ohne Internet.
 // Bei jeder Änderung an der App VERSION erhöhen, damit Handys die neue Fassung laden.
-const VERSION = 'v5';
+const VERSION = 'v7';
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/app.css',
   'js/app.js', 'js/audio.js', 'js/pitch.js', 'js/tuner.js', 'js/metronome.js',
-  'js/wiki.js', 'js/wiki-data.js', 'js/notation.js', 'js/synth.js', 'js/samples.js',
+  'js/wiki.js', 'js/wiki-data.js', 'js/notation.js', 'js/synth.js', 'js/samples.js', 'js/ueben.js', 'js/store.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
