@@ -1,0 +1,4 @@
+Geigenaufnahmen: VSCO 2 Community Edition – Solo Violin
+Versilian Studios / Sam Gossner, https://github.com/sgossner/VSCO-2-CE
+Lizenz: CC0 1.0 (gemeinfrei). Für die App gekürzt, in Mono-AAC umgewandelt und vermessen
+mit tools/build-samples.mjs.

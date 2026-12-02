@@ -54,7 +54,8 @@ function renderList() {
       </button>`);
     }
   }
-  list.innerHTML = html.join('') || `<p class="wempty">Nichts gefunden. Probiere ein anderes Wort.</p>`;
+  list.innerHTML = (html.join('') || `<p class="wempty">Nichts gefunden. Probiere ein anderes Wort.</p>`) +
+    `<p class="wcredit">Hörbeispiele: echte Geigenaufnahmen aus <i>VSCO 2 Community Edition</i> (Versilian Studios, CC0).</p>`;
 }
 
 function openEntry(id) {
@@ -92,6 +93,7 @@ function openEntry(id) {
       const notes = [...$('#wikiBody .wd-score').querySelectorAll('.note')];
       playExample(e.ex, {
         slow,
+        onLoading: on => { const b = $('#wdPlay'); if (b) b.querySelector('span').textContent = on ? 'Lade Geige …' : 'Stopp'; },
         onNote: i => notes.forEach((n, k) => n.classList.toggle('playing', k === i)),
         onEnd: () => {
           notes.forEach(n => n.classList.remove('playing'));

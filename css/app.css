@@ -201,6 +201,7 @@ dialog p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
 .lvl.l1 { background: rgba(127,209,139,.16); color: var(--green); }
 .lvl.l2 { background: rgba(233,182,92,.16); color: var(--gold2); }
 .lvl.l3 { background: rgba(150,170,255,.14); color: #aebcff; }
+.wcredit { color: rgba(185,165,140,.6); font-size: 12px; text-align: center; margin: 18px 10px 0; }
 .wempty { color: var(--muted); text-align: center; margin-top: 40px; }
 
 .wdetail { position: absolute; inset: 0; background: var(--bg); background: linear-gradient(180deg, #221711, var(--bg) 40%); overflow-y: auto; transform: translateX(100%); transition: transform .32s cubic-bezier(.2,.8,.2,1); z-index: 5; -webkit-overflow-scrolling: touch; }

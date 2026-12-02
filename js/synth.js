@@ -1,6 +1,54 @@
 // Spielt die Notenbeispiele des Wikis mit einem einfachen Geigenklang ab,
 // passend zur Spielweise (Staccato, Pizzicato, Tremolo, Crescendo …).
 import { getCtx, setSessionType } from './audio.js';
+import { SAMPLES } from './samples.js';
+
+// ---------- Echte Geigen-Aufnahmen (VSCO 2 CE, CC0) ----------
+const bufCache = new Map();   // Dateiname → Promise<AudioBuffer>
+function loadFile(file) {
+  if (!bufCache.has(file)) {
+    const ctx = getCtx();
+    bufCache.set(file, fetch('samples/' + file)
+      .then(r => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); })
+      .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+      .then(buf => { decoded.set(file, buf); return buf; })
+      .catch(e => { bufCache.delete(file); throw e; }));
+  }
+  return bufCache.get(file);
+}
+const decoded = new Map();
+function nearest(set, freq) {
+  let best = null, bd = Infinity;
+  for (const smp of SAMPLES[set] || []) {
+    const d = Math.abs(Math.log2(freq / smp.hz));
+    if (d < bd) { bd = d; best = smp; }
+  }
+  return best;
+}
+// Welche Aufnahme passt zur Spielweise?
+function sampleSet(tone, a, level) {
+  if (tone === 'harm' || a.includes('novib')) return null;          // gibt es nicht als Aufnahme → Synthese
+  if (tone === 'pizz' || tone === 'bartok') return 'pizz_f';
+  if (tone === 'legno') return 'spicc_f';
+  if (a.includes('trem')) return 'trem_f';
+  if (a.includes('spicc') || a.includes('ric') || a.includes('staccmo')) return 'spicc_f';
+  return level >= 0.45 ? 'arco_f' : 'arco_p';
+}
+function notesOf(n) { return (Array.isArray(n.p) ? n.p : [n.p]).concat(n.grace ? [n.grace] : [], n.trill ? [n.trill] : []); }
+// Lädt alle Aufnahmen, die ein Beispiel braucht
+export function preloadExample(ex) {
+  const files = new Set();
+  for (const n of ex.notes) {
+    const a = n.a || [], tone = n.tone || 'normal';
+    for (const p of notesOf(n)) {
+      const f = freqOf(p);
+      for (const set of new Set([sampleSet(tone, a, 0.2), sampleSet(tone, a, 0.8)])) {
+        if (set) files.add(nearest(set, f).file);
+      }
+    }
+  }
+  return Promise.all([...files].map(loadFile));
+}
 
 const LETTERS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const BEATS = { w: 4, h: 2, q: 1, e: 0.5 };
@@ -13,8 +61,10 @@ export function freqOf(p) {
 }
 
 let active = null;
+let pending = null;
 
 export function stopExample() {
+  pending = null;
   if (!active) return;
   active.timers.forEach(clearTimeout);
   const c = active.ctx, t = c.currentTime;
@@ -29,9 +79,16 @@ export function stopExample() {
 
 export function isExamplePlaying() { return !!active; }
 
-export function playExample(ex, { onNote, onEnd, slow = false } = {}) {
+export async function playExample(ex, { onNote, onEnd, onLoading, slow = false } = {}) {
   stopExample();
   const ctx = getCtx();
+  const token = {};
+  pending = token;
+  const needsLoad = ex.notes.some(n => notesOf(n).some(p => { const set = sampleSet(n.tone || 'normal', n.a || [], 0.8); return set && !decoded.has(nearest(set, freqOf(p)).file); }));
+  if (needsLoad) onLoading?.(true);
+  try { await preloadExample(ex); } catch (e) { console.warn('Aufnahme fehlt, nutze Ersatzklang', e); }
+  if (needsLoad) onLoading?.(false);
+  if (pending !== token) return 0; // inzwischen gestoppt oder anderes Beispiel
   setSessionType('playback');
   const master = ctx.createGain();
   master.gain.value = 0.9;
@@ -93,9 +150,9 @@ export function playExample(ex, { onNote, onEnd, slow = false } = {}) {
       if (note.dyn === 'fp') o.fp = true;
       if (note.gliss && next) o.glissTo = freqOf(Array.isArray(next.note.p) ? next.note.p[0] : next.note.p);
       if (note.trill) o.trillTo = freqOf(note.trill);
-      if (note.grace) playVoice(ctx, master, { t: it.t - 0.06, len: 0.07, freq: freqOf(note.grace), level: it.level * 0.8, tone, o: { attack: 0.008, release: 0.02, vib: 0 } });
+      if (note.grace) playVoice(ctx, master, { t: it.t - 0.07, len: 0.08, freq: freqOf(note.grace), level: it.level * 0.8, tone, a, o: { attack: 0.008, release: 0.02, vib: 0 } });
       for (const f of freqs) {
-        playVoice(ctx, master, { t: it.t, len: o.len, freq: f, level: it.level / Math.sqrt(freqs.length), levelEnd: it.levelEnd, tone, o });
+        playVoice(ctx, master, { t: it.t, len: o.len, freq: f, level: it.level / Math.sqrt(freqs.length), levelEnd: it.levelEnd != null ? it.levelEnd / Math.sqrt(freqs.length) : undefined, tone, a, o });
       }
     }
     run.timers.push(setTimeout(() => onNote?.(i), Math.max(0, (it.t - ctx.currentTime) * 1000)));
@@ -125,7 +182,96 @@ function articulation(a, { inSlur, portato, first, dur }) {
   return o;
 }
 
-function playVoice(ctx, dest, { t, len, freq, level, levelEnd, tone, o }) {
+function playVoice(ctx, dest, v) {
+  const set = sampleSet(v.tone, v.a || [], v.level);
+  const smp = set && nearest(set, v.freq);
+  if (smp && decoded.has(smp.file)) return sampleVoice(ctx, dest, v, smp, set);
+  return synthVoice(ctx, dest, v);
+}
+
+function sampleVoice(ctx, dest, { t, len, freq, level, levelEnd, tone, o }, smp, set) {
+  const buf = decoded.get(smp.file);
+  const plucked = set === 'pizz_f';
+  const legno = tone === 'legno';
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const rate = freq / smp.hz;
+  src.playbackRate.setValueAtTime(rate, t);
+  if (o.glissTo) { src.playbackRate.setValueAtTime(rate, t + len * 0.25); src.playbackRate.exponentialRampToValueAtTime(o.glissTo / smp.hz, t + len); }
+  if (o.trillTo) for (let k = 0, tt = t + 0.1; tt < t + len - 0.06; k++, tt += 1 / 12) src.playbackRate.setValueAtTime(k % 2 ? rate : o.trillTo / smp.hz, tt);
+
+  // Lautstärke angleichen: Ziel-Lautheit je Dynamik
+  const kind = set === 'pizz_f' || set === 'spicc_f' ? 0.65 : 1; // gezupfte/gesprungene Töne wirken lauter
+  const norm = l => Math.min(24, (l * 0.2 * kind) / Math.max(0.002, smp.rms));
+  const L = norm(level), LEnd = norm(levelEnd ?? level);
+  const g = ctx.createGain();
+  src.connect(g);
+  let out = g;
+  const add = node => { out.connect(node); out = node; };
+  if (tone === 'tasto') { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500; f.Q.value = 0.5; add(f); }
+  if (tone === 'sord') {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2300; add(f);
+    const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1100; pk.gain.value = 6; pk.Q.value = 1.2; add(pk);
+  }
+  if (tone === 'pont') {
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = Math.max(700, freq * 2.2); add(f);
+    const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 4800; pk.gain.value = 10; pk.Q.value = 0.9; add(pk);
+  }
+  if (legno) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1400; add(f); }
+  out.connect(dest);
+
+  const gn = g.gain;
+  const offset = o.legato && !plucked ? 0.16 : 0;      // gebundene Töne ohne neuen Bogenansatz
+  let end;
+  if (plucked) {
+    end = t + Math.min(buf.duration / rate, Math.max(len, 0.25) + 0.9);
+    gn.setValueAtTime(L * (tone === 'bartok' ? 1.6 : 1), t);
+    gn.setValueAtTime(L * (tone === 'bartok' ? 1.6 : 1), end - 0.25);
+    gn.linearRampToValueAtTime(0, end);
+    if (tone === 'bartok') clickNoise(ctx, dest, t, 0.012, 0.5);
+  } else if (legno) {
+    end = t + 0.09;
+    gn.setValueAtTime(L * 2.2, t); gn.exponentialRampToValueAtTime(0.0001, end);
+    clickNoise(ctx, dest, t, 0.006, 0.35);
+  } else {
+    end = t + len;
+    const att = o.legato ? 0.045 : 0.005;
+    gn.setValueAtTime(0, t);
+    if (o.fp) {
+      gn.linearRampToValueAtTime(L * 1.3, t + att);
+      gn.linearRampToValueAtTime(norm(0.24), t + 0.3);
+      gn.setValueAtTime(norm(0.24), Math.max(t + 0.31, end - 0.15));
+    } else if (o.accent) {
+      gn.linearRampToValueAtTime(L * (1 + o.accent * 0.45), t + att);
+      gn.linearRampToValueAtTime(o.martele ? L * 0.6 : L, t + att + Math.min(0.16, len * 0.45));
+      gn.linearRampToValueAtTime(o.martele ? L * 0.5 : LEnd, Math.max(t + att + 0.17, end - 0.06));
+    } else if (o.swell) {
+      gn.linearRampToValueAtTime(L * 0.8, t + 0.05);
+      gn.linearRampToValueAtTime(L * 1.05, t + len * 0.45);
+      gn.linearRampToValueAtTime(L * 0.6, Math.max(t + len * 0.5, end - 0.06));
+    } else {
+      gn.linearRampToValueAtTime(L, t + att);
+      gn.linearRampToValueAtTime(LEnd, Math.max(t + att + 0.01, end - Math.min(0.08, len * 0.3)));
+    }
+    const rel = set === 'spicc_f' ? 0.03 : Math.min(0.08, Math.max(0.03, len * 0.2));
+    gn.linearRampToValueAtTime(0, end + rel);
+    end += rel;
+  }
+  src.start(t, offset);
+  src.stop(end + 0.05);
+}
+
+function clickNoise(ctx, dest, t, dur, vol) {
+  const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = ctx.createBufferSource(); s.buffer = b;
+  const g = ctx.createGain(); g.gain.value = vol;
+  s.connect(g); g.connect(dest); s.start(t);
+}
+
+// Ersatz-Klang (für Flageolett und „ohne Vibrato“, die es nicht als Aufnahme gibt)
+function synthVoice(ctx, dest, { t, len, freq, level, levelEnd, tone, o }) {
   if (tone === 'pizz' || tone === 'bartok' || tone === 'legno') return pluck(ctx, dest, t, freq, level, tone);
   const end = t + len;
   const out = ctx.createGain();
