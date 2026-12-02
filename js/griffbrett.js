@@ -91,7 +91,7 @@ const xOf = (str, y) => 120 + (str - 1.5) * (30 + 9 * Math.max(0, y - NUT) / 400
 
 // spots: [{id, str, s, label, cls}]
 let uid = 0;
-export function renderBoard(spots, { compact = false } = {}) {
+export function renderBoard(spots, { compact = false, tapes = false } = {}) {
   const u = 'gb' + (++uid);
   const H = 432;
   const tl = xOf(-0.62, NUT), tr = xOf(3.62, NUT), bl = xOf(-0.62, H), br = xOf(3.62, H);
@@ -100,10 +100,11 @@ export function renderBoard(spots, { compact = false } = {}) {
 <linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".82" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="${u}m"><rect x="0" y="0" width="240" height="${H}" fill="url(#${u}f)"/></mask></defs>`;
   svg += `<g mask="url(#${u}m)"><path d="M${tl} ${NUT}L${tr} ${NUT}L${br} ${H}L${bl} ${H}Z" fill="url(#${u}e)" stroke="rgba(255,228,190,.12)"/>`;
-  // Klebestreifen-Positionen (1, 2 hoch, 3)
-  for (const s of [2, 4, 5]) {
+  // Klebestreifen (nur auf Wunsch): breite, halb durchsichtige Streifen wie echtes Klebeband
+  if (tapes) for (const s of [2, 4, 5]) {
     const y = yOf(s) + 7;
-    svg += `<line class="tape" x1="${xOf(-0.55, y)}" x2="${xOf(3.55, y)}" y1="${y}" y2="${y}"/>`;
+    const x1 = xOf(-0.6, y), x2 = xOf(3.6, y);
+    svg += `<rect class="tape" x="${x1.toFixed(1)}" y="${(y - 3.5).toFixed(1)}" width="${(x2 - x1).toFixed(1)}" height="7" rx="1"/>`;
   }
   svg += `<rect x="${tl - 4}" y="${NUT - 5}" width="${tr - tl + 8}" height="6" rx="2" fill="#e8dcc4"/>`;
   [2.6, 2.1, 1.7, 1.2].forEach((w, i) => {

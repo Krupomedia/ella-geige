@@ -425,7 +425,7 @@ dialog input[type=date] { min-height: 44px; }
 /* Griffbrett */
 .board { display: block; width: 100%; height: auto; overflow: visible; }
 .board .bstr { stroke: #d9ccb4; stroke-linecap: round; opacity: .85; }
-.board .tape { stroke: rgba(246,237,220,.22); stroke-width: 4; }
+.board .tape { fill: rgba(246,240,226,.55); stroke: rgba(255,255,255,.35); stroke-width: .5; }
 .spot { cursor: pointer; }
 .spot circle { fill: var(--gold); stroke: #2a1a0c; stroke-width: 1.5; transition: fill .15s; }
 .spot text { font: 700 10.5px -apple-system, system-ui, sans-serif; fill: #2a1606; pointer-events: none; }
@@ -450,7 +450,9 @@ dialog input[type=date] { min-height: 44px; }
 .legend span { display: flex; align-items: center; gap: 7px; }
 .lg { width: 14px; height: 14px; border-radius: 50%; flex: none; }
 .lg.root { background: #f08a62; }
-.lg.tape { border-radius: 2px; height: 4px; background: rgba(246,237,220,.4); }
+.lg.tape { border-radius: 1px; height: 7px; background: rgba(246,240,226,.6); }
+.legend span[hidden] { display: none; }
+#tapeBtn { justify-content: center; height: 36px; font-size: 13px; }
 .lg.dup { border: 1.5px dashed var(--gold); background: rgba(233,182,92,.18); }
 
 /* Tonleitern */

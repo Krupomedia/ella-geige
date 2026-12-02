@@ -8,7 +8,7 @@ import { centsBetween, midiToFreq, noteFromFreq } from './pitch.js';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const KEY = 'ellas-geige-lernen';
-const state = Object.assign({ key: 'D', labels: 'name', scale: 'D1', into: 'leer', acc: 'mittel', best: {} }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const state = Object.assign({ key: 'D', labels: 'name', tapes: false, scale: 'D1', into: 'leer', acc: 'mittel', best: {} }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const refA = () => JSON.parse(localStorage.getItem('ellas-geige') || '{}').refA || 440;
 const scaleById = id => SCALES.find(s => s.id === id);
@@ -70,6 +70,7 @@ function initBrett() {
       drawBrett();
     });
   });
+  $('#tapeBtn').addEventListener('click', () => { state.tapes = !state.tapes; save(); drawBrett(); });
   $('#brettBoard').addEventListener('click', e => {
     const g = e.target.closest('.spot');
     if (g) pickSpot(g.dataset.id);
@@ -84,7 +85,10 @@ function drawBrett(sel) {
     ...sp,
     label: state.labels === 'name' ? deName(sp.sci) : fingerDigit(sp.s),
     cls: [sp.root ? 'root' : 'in', sp.dup ? 'dup' : '', sp.id === sel ? 'cur' : ''].join(' '),
-  })));
+  })), { tapes: state.tapes });
+  $('#tapeBtn').classList.toggle('on', state.tapes);
+  $('#tapeBtn').setAttribute('aria-pressed', state.tapes);
+  $('#tapeLegend').hidden = !state.tapes;
   if (!sel) $('#noteInfo').innerHTML = '<p class="ni-empty">Tippe auf einen Punkt – du hörst den Ton und siehst, wie er gegriffen und geschrieben wird.</p>';
 }
 
